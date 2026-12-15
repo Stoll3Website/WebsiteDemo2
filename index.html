@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stoll III</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'EB Garamond', Georgia, serif; background:#0d0d0d; }
+
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 28px 48px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.55), transparent);
+  }
+  .logo { color:#fff; font-family:'Playfair Display', serif; font-weight:800; font-size:1.9rem; }
+  .nav-links { position:relative; display:flex; gap:30px; list-style:none; }
+  .nav-links a {
+    position:relative; color:#f0f0f0; text-decoration:none;
+    font-size:0.74rem; letter-spacing:1.4px; text-transform:uppercase;
+    font-weight:600; padding-bottom:10px; opacity:0.8;
+    transition: opacity 0.25s ease;
+  }
+  .nav-links a:hover, .nav-links a.active { opacity:1; }
+  .nav-underline {
+    position:absolute; bottom:0; height:2px; background:#fff; border-radius:2px;
+    transition: left 0.35s cubic-bezier(0.65,0,0.35,1), width 0.35s cubic-bezier(0.65,0,0.35,1);
+  }
+  
+  .hamburger { display:none; z-index:60; background:none; border:none; cursor:pointer; padding:8px; }
+  .hamburger span { display:block; width:24px; height:2px; background:#fff; margin:5px 0; transition:transform .25s, opacity .25s; }
+  .hamburger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2){ opacity:0; }
+  .hamburger.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+  .mobile-panel { display:none; }
+  @media (max-width:1100px){
+    nav{ padding:20px; }
+    .nav-links{ display:none; }
+    .hamburger{ display:block; }
+    .mobile-panel{
+      display:block; position:fixed; top:68px; right:16px; z-index:55;
+      background:rgba(15,15,15,0.92); backdrop-filter:blur(6px);
+      border-radius:14px; overflow:hidden; max-height:0; width:230px;
+      transition:max-height .4s cubic-bezier(0.65,0,0.35,1);
+    }
+    .mobile-panel.open{ max-height:500px; }
+    .mobile-panel a{
+      display:block; color:#f0f0f0; text-decoration:none; font-size:0.92rem;
+      letter-spacing:0.5px; padding:13px 20px; opacity:0; transform:translateX(14px);
+      transition:opacity .3s, transform .3s, background .2s; border-radius:8px; margin:4px 8px;
+    }
+    .mobile-panel.open a{ opacity:1; transform:translateX(0); }
+    .mobile-panel a:nth-child(1){ transition-delay:.05s; }
+    .mobile-panel a:nth-child(2){ transition-delay:.10s; }
+    .mobile-panel a:nth-child(3){ transition-delay:.15s; }
+    .mobile-panel a:nth-child(4){ transition-delay:.20s; }
+    .mobile-panel a:nth-child(5){ transition-delay:.25s; }
+    .mobile-panel a:nth-child(6){ transition-delay:.30s; }
+    .mobile-panel a.active{ background:rgba(255,255,255,0.12); }
+  }
+
+  .section {
+    position:sticky ; top: 0; height:100vh; min-height:640px;
+    display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden;
+  }
+  .section .bg {
+    position:absolute; top:-12%; left:0; width:100%; height:115vh;
+    background-size:cover; background-position:center; will-change:transform;
+
+    /* @media (max-width: 500px) {
+  .section .bg {
+    background-size:cover;
+  }
+} */
+  }
+  
+  .section .overlay {
+    position:absolute; inset:0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.9) 100%);
+    border-top: 1px solid black;
+  }
+  .section .content {
+    position:relative; z-index:2; padding:0 48px 80px; max-width:600px; color:#f5f5f5;
+    opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease;
+  }
+  .section.visible .content { opacity:1; transform:translateY(0); }
+  .section .content p { font-size:1.15rem; line-height:1.6; margin-bottom:18px; text-shadow:0 2px 10px rgba(0,0,0,0.6); }
+  .section .content p.placeholder { font-style:italic; opacity:0.7; font-size:0.95rem; }
+
+  .side-label {
+    position:absolute; right:16px; top:50%; transform:translateY(-50%) rotate(90deg);
+    transform-origin:right center; z-index:2; color:rgba(255,255,255,0.9);
+    font-family:'Playfair Display', serif; font-style:italic; font-weight:600;
+    font-size:2.3rem; white-space:nowrap; letter-spacing:1px;
+  }
+
+  @media (max-width:768px){
+    .section .content { padding:0 24px 56px; }
+    .side-label { font-size:1.5rem; right:8px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <button id="scrollTopBtn" hidden></button>Stoll III</div>
+  <ul class="nav-links" id="deskNav">
+    <li><a href="#klaer">Klær</a></li>
+    <li><a href="#villmark">Villmarkshjørnet</a></li>
+    <li><a href="#haar">Hår- og Frisørprodukter</a></li>
+    <li><a href="#interior">Interiør</a></li>
+    <li><a href="#matdrikke">Mat &amp; Drikke</a></li>
+    <li><a href="#annet">Annet</a></li>
+    <li><a href="#nerd">Nerd</a></li>
+    <!-- <span class="nav-underline" id="underline"></span> -->
+  </ul>
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-panel" id="mobilePanel">
+  <a href="#klaer">Klær</a>
+  <a href="#villmark">Villmarkshjørnet</a>
+  <a href="#haar">Hår- og Frisørprodukter</a>
+  <a href="#interior">Interiør</a>
+  <a href="#matdrikke">Mat &amp; Drikke</a>
+  <a href="#annet">Annet</a>
+  <a href="#nerd" >Nerd</a> 
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <div class="parallax"></div>
+
+<div style="height:1000px;background-color:red;font-size:36px">
+Scroll Up and Down this page to see the parallax scrolling effect.
+This div is just here to enable scrolling.
+Tip: Try to remove the background-attachment property to remove the scrolling effect.
+</div>
+ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mountain Parallax Hero</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0b131e;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* Parallax Container */
+    .hero-parallax {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Shared Layer Styles */
+    .parallax-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 115%; /* Extra height prevents gaps while moving */
+      background-size: cover;
+      background-position: center bottom;
+      background-repeat: no-repeat;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    /* Layer 1: Sky Background (Moves slowest) */
+    .layer-sky {
+      z-index: 1;
+      /* Replace with your own high-res sky photo */
+      background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8bQF9SqjmsfVE1m637hqYDZtJtWThyAw8PZffiGhc9CH7xga_DNNfH64&s=10');
+    }
+
+    /* Layer 2: Centered Title (Sandwiched between sky and foreground) */
+    .hero-title {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 20px;
+      will-change: transform, opacity;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-title h1 {
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .hero-title p {
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      margin-top: 12px;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    /* Layer 3: Mountain Foreground (Overlaps title, moves fastest) */
+    .layer-mountains {
+      z-index: 3;
+      top: auto;
+      bottom: -50%;
+      height: 100%;
+      /* 
+        NOTE: For a true overlap effect over the sky and text, 
+        replace this URL with a transparent PNG cutout of a mountain ridge.
+        Below is a clean SVG silhouette fallback so the overlap works out of the box!
+      */
+      background-image: url('img/mines.png');
+    }
+
+    /* Bottom gradient fade into page content */
+    .hero-parallax::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 140px;
+      background: linear-gradient(to bottom, transparent, #0b131e);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Content Section Below Hero */
+    .content-section {
+      position: relative;
+      z-index: 5;
+      background-color: #0b131e;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 100px 24px 160px;
+      line-height: 1.75;
+    }
+
+    .content-section h2 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    .content-section p {
+      color: #b0bec5;
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Parallax Hero Section -->
+  <section class="hero-parallax" id="hero">
+    <div class="parallax-layer layer-sky" id="sky"></div>
+
+    <div class="hero-title" id="title">
+      <h1>STOLL III</h1>
+    </div>
+
+    <div class="parallax-layer layer-mountains" id="mountains"></div>
+  </section>
+
+  <!-- Main Page Content -->
+  <main class="content-section">
+    <h2>Store intro paragraph</h2>
+    <!-- <p>
+      Scroll up and down to see the depth effect. Because the title sits on <code>z-index: 2</code> between the sky (<code>z-index: 1</code>) and the mountain foreground (<code>z-index: 3</code>), the text smoothly sinks behind the mountain peaks as you scroll down.
+    </p>
+    <p>
+      To use your own photography, swap the <code>.layer-sky</code> background URL with any landscape sky photo, and set <code>.layer-mountains</code> to a transparent PNG of a mountain range.
+    </p> -->
+  </main>
+
+  <script>
+
+    const scrollBtn = document.getElementById("scrollTopBtn");
+
+    window.addEventListener("scroll", () => {
+      scrollBtn.classList.toggle("is-visible", window.scrollY > 200);
+    });
+
+    scrollBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  // Set downward scroll speed in milliseconds (e.g., 1500 = 1.5 seconds)
+  const scrollDownDuration = 2500;
+
+  // Custom smooth scroll function with duration control
+  function slowScrollTo(element, duration) {
+    const startPosition = window.scrollY;
+    const targetPosition = element.getBoundingClientRect().top + window.scrollY;
+    const distance = targetPosition - startPosition;
+    let startTime = null;
+
+    function animation(currentTime) {
+      if (startTime === null) startTime = currentTime;
+      const timeElapsed = currentTime - startTime;
+      const progress = Math.min(timeElapsed / duration, 1);
+
+      // Ease-in-out curve for a smooth start and stop
+      const ease = progress < 0.5 
+        ? 2 * progress * progress 
+        : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+      window.scrollTo(0, startPosition + distance * ease);
+
+      if (timeElapsed < duration) {
+        requestAnimationFrame(animation);
+      }
+    }
+
+    requestAnimationFrame(animation);
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', function(e) {
+      const targetHash = this.getAttribute('href');
+      if (targetHash === '#') return;
+
+      const targetElement = document.querySelector(targetHash);
+      if (!targetElement) return;
+
+      e.preventDefault();
+
+      const startDownwardScroll = () => {
+        slowScrollTo(targetElement, scrollDownDuration);
+        history.pushState(null, '', targetHash);
+      };
+
+      // If already at the top, scroll straight down slowly
+      if (window.scrollY === 0) {
+        startDownwardScroll();
+        return;
+      }
+
+      // Smoothly scroll to the top first
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+
+      // Wait until scroll hits the top, then slowly scroll down
+      const checkScroll = setInterval(() => {
+        if (window.scrollY === 0) {
+          clearInterval(checkScroll);
+          startDownwardScroll();
+        }
+      }, 50);
+    });
+  });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const sky = document.getElementById('sky');
+    const title = document.getElementById('title');
+    const mountains = document.getElementById('mountains');
+    const hero = document.getElementById('hero');
+
+    let ticking = false;
+
+    function updateParallax() {
+      const scrollY = window.scrollY;
+      const heroHeight = hero.offsetHeight;
+
+      // Only animate while hero is visible in viewport
+      if (scrollY <= heroHeight) {
+        // Sky moves slowly downward
+        sky.style.transform = `translate3d(0, ${scrollY * 0.25}px, 0)`;
+
+        // Title drops faster so it tucks behind the mountain ridge
+        title.style.transform = `translate3d(0, ${scrollY * 0.55}px, 0)`;
+        title.style.opacity = Math.max(0, 1 - scrollY / (heroHeight * 0.75));
+
+        // Foreground mountains stay anchored / move slightly upward for depth
+        mountains.style.transform = `translate3d(0, ${scrollY * -0.08}px, 0)`;
+      }
+
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateParallax);
+        ticking = true;
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<section class="section" id="klaer">
+  <div class="bg" style="background-image:url('https://thumbsnap.com/i/uU8NMEaR.jpg?1201')"></div>
+  <div class="overlay"></div>
+  <div class="content">
+    <p>Hos Stoll III finner du et godt utvalg dameklær i både normale og store størrelser. Vi fører kvalitetsmerker som Masai, Kaffe, Kaffe Curve og Kris of Norway – klær som kombinerer komfort, kvalitet og tidløs stil for enhver anledning.</p>
+  </div>
+  <div class="side-label">Klær</div>
+</section>
+
+<section class="section" id="villmark">
+  <div class="bg" style="background-image:url('https://thumbsnap.com/i/hmVP6oxy.jpg?1201')"></div>
+  <div class="overlay"></div>
+  <div class="content">
+    <p>I vårt villmarkshjørne finner du det meste du trenger til fisketuren, jakta eller friluftslivet. Vi har et bredt utvalg fiskeutstyr fra Lawson, Søvik, Prey, Rapala og Mad River, samt kvalitetskniver fra Helle, BPS Knives, Mora og EKA.</p>
+    <p>Her finner du også turmat, Primus-utstyr, gass, kart, batterier, hodelykter, kikkerter, multiverktøy, myggmiddel, solkrem og mye mer – kort sagt alt du trenger for gode opplevelser ute.</p>
+  </div>
+  <div class="side-label">Villmarkshjørnet</div>
+</section>
+
+<section class="section" id="haar">
+  <div class="bg" style="background-image:url('https://thumbsnap.com/i/9gE6oih5.jpg?1201')"></div>
+  <div class="overlay"></div>
+  <div class="content">
+    <p>Vi tilbyr et stort utvalg hår- og frisørprodukter fra REF, Awapuhi og Paul Mitchell. I tillegg finner du en erfaren frisør med over 30 års erfaring, som hjelper deg med alt fra klipp til gode råd om hårpleie.</p>
+  </div>
+  <div class="side-label">Hår &amp; Frisør</div>
+</section>
+
+<section class="section" id="interior">
+  <div class="bg" style="background-image:url('https://thumbsnap.com/i/kMJnEekj.jpg?1201')"></div>
+  <div class="overlay"></div>
+  <div class="content">
+    <p>Vår lille interiøravdeling byr på hyggelige detaljer til hjemmet. Her finner du blant annet lys, servietter, puter, duker, lamper, kopper og andre interiørartikler.</p>
+    <p>Vi fører også effektive og miljøvennlige rengjøringsprodukter som gjør hverdagen litt enklere.</p>
+  </div>
+  <div class="side-label">Interiør</div>
+</section>
+
+<section class="section" id="matdrikke">
+  <div class="bg" style="background-image:url('https://thumbsnap.com/i/fupphJWE.jpg?1201')"></div>
+  <div class="overlay"></div>
+  <div class="content">
+    <p>I avdelingen for mat og drikke finner du smakfulle kvalitetsprodukter fra blant annet Olivenlunden.</p>
+    <p>Vi tilbyr gode olivenoljer, kaffe fra vårt eget kaffemerke, te, sjokolade, søtsaker og lokalprodusert honning – perfekte produkter både til deg selv og som gave.</p>
+  </div>
+  <div class="side-label">Mat &amp; Drikke</div>
+</section>
+
+<section class="section" id="annet">
+  <div class="bg" style="background-image:url('https://thumbsnap.com/i/ciNYZyzR.jpg?1201')"></div>
+  <div class="overlay"></div>
+  <div class="content">
+    <p>Hos Stoll III finner du også mye mer. Vi har et spennende utvalg kunst- og håndverksprodukter fra lokale produsenter, blant annet skinn- og ullprodukter.</p>
+    <p>Du finner også linser, linsevæske, lesebriller og solbriller, og vi samarbeider med Dombås Optikk ved behov for service og reparasjoner. Vi skifter batteri på klokker og har et utvalg klokkereimer. Ønsker du å prøve discgolf, kan du leie utstyr hos oss, og vi formidler også adgangsarmbånd til Folldals lokale helsestudio.</p>
+  </div>
+  <div class="side-label">Annet</div>
+</section>
+
+<section class="section" id="nerd">
+  <div class="bg" style="background-image:url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR68Ax3mUNIb3ZidwuwADoCud8F2L3pwHEaVKWvW_Kdbvee4DjeZdhCNZY&s=10')"></div>
+  <div class="overlay"></div>
+  <div class="content">
+    <p>Nerd Corner.</p>
+    <p>Funko, Pokemon, Cards and Accesories</p>
+  </div>
+  <div class="side-label">NERD CORNER</div>
+</section>
+<script>
+  const deskNav = document.getElementById('deskNav');
+  const underline = document.getElementById('underline');
+  const links = deskNav.querySelectorAll('a');
+
+  function moveUnderlineTo(el){
+    const navRect = deskNav.getBoundingClientRect();
+    const linkRect = el.getBoundingClientRect();
+    underline.style.left = (linkRect.left - navRect.left) + 'px';
+    underline.style.width = linkRect.width + 'px';
+  }
+  let current = deskNav.querySelector('a.active') || links[0];
+  window.addEventListener('load', () => moveUnderlineTo(current));
+  window.addEventListener('resize', () => moveUnderlineTo(current));
+  links.forEach(link => link.addEventListener('mouseenter', () => moveUnderlineTo(link)));
+  deskNav.addEventListener('mouseleave', () => moveUnderlineTo(current));
+  links.forEach(link => link.addEventListener('click', () => {
+    links.forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    current = link;
+  }));
+
+  const hamburger = document.getElementById('hamburger');
+  const mobilePanel = document.getElementById('mobilePanel');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobilePanel.classList.toggle('open');
+  });
+  mobilePanel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    mobilePanel.classList.remove('open');
+  }));
+
+  const sections = document.querySelectorAll('.section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && entry.intersectionRatio > 0.45) entry.target.classList.add('visible');
+      else entry.target.classList.remove('visible');
+    });
+  }, { threshold: [0, 0.45, 1] });
+  sections.forEach(s => observer.observe(s));
+
+  document.querySelectorAll('.bg').forEach(bg => {
+    window.addEventListener('scroll', () => {
+      const rect = bg.parentElement.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) {
+        bg.style.transform = `translateY(${rect.top * -0.15}px)`;
+      }
+    }, { passive:true });
+  });
+</script>
+
+</body>
+</html>
